@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "files": {
+  "silero_vad.onnx": {
+   "label": "speech detector",
+   "parts": [
+    "silero_vad.onnx"
+   ],
+   "size": 643854,
+   "partSize": 643854
+  },
+  "campplus-voice.onnx": {
+   "label": "voice filter",
+   "parts": [
+    "campplus-voice.onnx.part0",
+    "campplus-voice.onnx.part1"
+   ],
+   "size": 15457651,
+   "partSize": 14680064
+  },
+  "whisper-tiny-encoder.onnx": {
+   "label": "speech-to-text (1 of 2)",
+   "parts": [
+    "whisper-tiny-encoder.onnx"
+   ],
+   "size": 12937772,
+   "partSize": 12937772
+  },
+  "whisper-tiny-decoder.onnx": {
+   "label": "speech-to-text (2 of 2)",
+   "parts": [
+    "whisper-tiny-decoder.onnx.part0",
+    "whisper-tiny-decoder.onnx.part1",
+    "whisper-tiny-decoder.onnx.part2"
+   ],
+   "size": 30314354,
+   "partSize": 14680064
+  },
+  "whisper-tiny-tokens.txt": {
+   "label": "word list",
+   "parts": [
+    "whisper-tiny-tokens.txt"
+   ],
+   "size": 835554,
+   "partSize": 835554
+  }
+ }
+}
