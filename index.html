@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Notes</title>
+<meta name="description" content="Records class, keeps only your teacher's voice, and turns it into organized notes. Runs fully in your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h1>Teacher Notes</h1>
+      <p class="sub">Only your teacher's voice, turned into notes</p>
+    </div>
+  </div>
+  <div id="modelStatus" class="pill">Starting...</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="voice" class="tab active">1. Teacher voice</button>
+  <button role="tab" data-tab="record" class="tab">2. Record class</button>
+  <button role="tab" data-tab="notes" class="tab">3. My notes</button>
+</nav>
+
+<main>
+  <!-- ============ TEACHER VOICE ============ -->
+  <section id="tab-voice" class="panel">
+    <div class="card">
+      <h2>Teach it your teacher's voice</h2>
+      <p class="muted">Do this once, in a quiet moment. Have your teacher read the sentences below out loud, close to the Chromebook. About 30 seconds is plenty.</p>
+      <div id="profileState" class="state"></div>
+      <ol class="script">
+        <li>The birch canoe slid on the smooth planks.</li>
+        <li>Glue the sheet to the dark blue background.</li>
+        <li>It's easy to tell the depth of a well.</li>
+        <li>These days a chicken leg is a rare dish.</li>
+        <li>Rice is often served in round bowls.</li>
+        <li>The juice of lemons makes fine punch.</li>
+        <li>Today we're going to review what we learned last week, so take out your notes.</li>
+        <li>Make sure you write this down, because it will be on the test.</li>
+      </ol>
+      <div class="row">
+        <button id="enrollBtn" class="btn primary">Start recording teacher</button>
+        <span id="enrollTimer" class="timer">0:00</span>
+        <div class="meter"><div id="enrollLevel"></div></div>
+      </div>
+      <p id="enrollMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Check the filter</h2>
+      <p class="muted">Turn this on and let your teacher talk, then a classmate. The bar should go green for your teacher only.</p>
+      <div class="row">
+        <button id="testBtn" class="btn">Start check</button>
+        <div class="match"><div id="matchBar"></div></div>
+        <span id="matchLabel" class="badge">Off</span>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>Strictness and backup</summary>
+      <label class="slider">
+        <span>Filter strictness <b id="thVal"></b></span>
+        <input id="threshold" type="range" min="0.2" max="0.8" step="0.01">
+        <span class="hint"><span>Keeps more (may let classmates in)</span><span>Stricter (may drop some teacher lines)</span></span>
+      </label>
+      <div class="row wrap">
+        <button id="exportProfile" class="btn">Save voice profile to a file</button>
+        <label class="btn">Load voice profile<input id="importProfile" type="file" accept=".json,application/json" hidden></label>
+        <button id="deleteProfile" class="btn danger">Delete voice profile</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ RECORD ============ -->
+  <section id="tab-record" class="panel" hidden>
+    <div class="card">
+      <h2>Record class</h2>
+      <label class="field"><span>Class name</span><input id="className" type="text" placeholder="Biology, 3rd hour" maxlength="60"></label>
+      <div class="bigrow">
+        <button id="recBtn" class="rec" aria-label="Start recording"><span class="dot"></span></button>
+        <div>
+          <div id="recTimer" class="bigtimer">0:00</div>
+          <div id="recState" class="badge">Ready</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div><b id="stTeacher">0:00</b><span>teacher speech kept</span></div>
+        <div><b id="stBehind">0:00</b><span>still to process</span></div>
+      </div>
+      <p class="muted small">Keep this tab open. You can turn the screen brightness down, but don't close the lid or the Chromebook may stop recording.</p>
+      <div class="live">
+        <div class="live-head">Teacher lines so far</div>
+        <div id="liveText" class="live-text muted">Nothing yet.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Already have a recording?</h2>
+      <p class="muted">Pick an audio file (from your phone or another app) and it will be filtered the same way.</p>
+      <label class="btn">Choose audio file<input id="fileInput" type="file" accept="audio/*,video/*" hidden></label>
+      <p id="fileMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ============ NOTES ============ -->
+  <section id="tab-notes" class="panel" hidden>
+    <div id="finishing" class="card" hidden>
+      <h2>Making your notes...</h2>
+      <div class="progress"><div id="finishBar"></div></div>
+      <p id="finishMsg" class="muted"></p>
+    </div>
+    <div id="noteView" class="card" hidden>
+      <div class="note-actions">
+        <button id="copyNotes" class="btn primary">Copy notes</button>
+        <button id="dlNotes" class="btn">Download</button>
+        <button id="copyAI" class="btn" title="Paste into Claude or another AI chat for fancier notes">Copy for an AI chat</button>
+        <button id="dlAudio" class="btn" hidden>Download recording</button>
+      </div>
+      <div id="retune" class="retune" hidden>
+        <label class="slider">
+          <span>Missing teacher lines, or classmates got in? Adjust and redo: <b id="thVal2"></b></span>
+          <input id="threshold2" type="range" min="0.2" max="0.8" step="0.01">
+        </label>
+      </div>
+      <article id="noteBody" class="note"></article>
+    </div>
+    <div class="card">
+      <h2>Saved notes</h2>
+      <ul id="history" class="history"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Everything runs on this device. Audio never leaves your browser.</footer>
+<div id="toast" class="toast" hidden></div>
+
+<script src="lib/dsp.js"></script>
+<script src="lib/engine.js"></script>
+<script src="lib/notes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
