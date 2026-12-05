@@ -1,5 +1,7 @@
 # Teacher Notes
 
+Live site: https://dateen34.github.io/note-taking-/
+
 A website that records class on your Chromebook, keeps only your teacher's voice, and turns what they said into organized notes.
 
 - Runs completely in the browser. No extensions, no API keys, no accounts, no server.
